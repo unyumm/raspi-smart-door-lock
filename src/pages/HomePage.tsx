@@ -85,6 +85,9 @@ export function HomePage() {
                 <h1 className="text-2xl font-bold text-slate-900">
                   Sistem Monitoring Kehadiran Dosen
                 </h1>
+                <p className="text-base text-blue-600 mt-1">
+                  Akses Sistem: http://arcadespinnerpi <span className="text-sm text-slate-600">(akses web ini dengan jaringan satu unri)</span>
+                </p>
                 <p className="text-sm text-slate-600 mt-1">
                   Jurusan Teknik Elektro, Universitas Riau
                 </p>
