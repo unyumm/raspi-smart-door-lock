@@ -51,6 +51,10 @@ export function LecturerDetailPage() {
 
     fetchLecturer();
 
+    if (!supabase) {
+      return;
+    }
+
     const subscription = supabase
       .channel(`lecturer-${id}`)
       .on(
@@ -68,7 +72,10 @@ export function LecturerDetailPage() {
   }, [id]);
 
   async function fetchLecturer() {
-    if (!id) return;
+    if (!id || !supabase) {
+      setLoading(false);
+      return;
+    }
 
     const { data, error } = await supabase
       .from('lecturers')

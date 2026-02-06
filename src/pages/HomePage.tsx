@@ -17,6 +17,10 @@ export function HomePage() {
   useEffect(() => {
     fetchLecturers();
 
+    if (!supabase) {
+      return;
+    }
+
     const lecturersSubscription = supabase
       .channel('lecturers-changes')
       .on(
@@ -34,6 +38,11 @@ export function HomePage() {
   }, []);
 
   async function fetchLecturers() {
+    if (!supabase) {
+      setLoading(false);
+      return;
+    }
+
     const { data, error } = await supabase
       .from('lecturers')
       .select('*')
