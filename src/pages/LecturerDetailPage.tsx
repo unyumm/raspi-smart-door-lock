@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, UserCircle } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { getAllDosen, updateDosen } from '../lib/api';
+import { dosenToLecturer } from '../lib/adapters';
 import type { Database } from '../lib/database.types';
 
 type Lecturer = Database['public']['Tables']['lecturers']['Row'];
@@ -51,45 +52,32 @@ export function LecturerDetailPage() {
 
     fetchLecturer();
 
-    if (!supabase) {
-      return;
-    }
+    const interval = setInterval(() => {
+      fetchLecturer();
+    }, 5000);
 
-    const subscription = supabase
-      .channel(`lecturer-${id}`)
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'lecturers', filter: `id=eq.${id}` },
-        () => {
-          fetchLecturer();
-        }
-      )
-      .subscribe();
-
-    return () => {
-      subscription.unsubscribe();
-    };
+    return () => clearInterval(interval);
   }, [id]);
 
   async function fetchLecturer() {
-    if (!id || !supabase) {
+    if (!id) {
       setLoading(false);
       return;
     }
 
-    const { data, error } = await supabase
-      .from('lecturers')
-      .select('*')
-      .eq('id', id)
-      .maybeSingle();
-
-    if (error) {
+    try {
+      const dosenList = await getAllDosen();
+      const dosen = dosenList.find((d) => d.id === id);
+      if (dosen) {
+        const lecturer = dosenToLecturer(dosen);
+        setLecturer(lecturer);
+        setCurrentStatus(lecturer.status);
+      }
+    } catch (error) {
       console.error('Error fetching lecturer:', error);
-    } else if (data) {
-      setLecturer(data);
-      setCurrentStatus(data.status);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   }
 
   // Handler untuk simulasi perubahan status admin

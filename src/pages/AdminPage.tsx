@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Building2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '../lib/supabase';
+import { getAllDosen } from '../lib/api';
+import { dosenToLecturer } from '../lib/adapters';
 import { LecturerCard } from '../components/LecturerCard';
 import type { Database } from '../lib/database.types';
 
@@ -19,43 +20,23 @@ export function AdminPage() {
   useEffect(() => {
     fetchLecturers();
 
-    if (!supabase) {
-      return;
-    }
+    const interval = setInterval(() => {
+      fetchLecturers();
+    }, 5000);
 
-    const lecturersSubscription = supabase
-      .channel('lecturers-changes-admin')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'lecturers' },
-        () => {
-          fetchLecturers();
-        }
-      )
-      .subscribe();
-
-    return () => {
-      lecturersSubscription.unsubscribe();
-    };
+    return () => clearInterval(interval);
   }, []);
 
   async function fetchLecturers() {
-    if (!supabase) {
-      setLoading(false);
-      return;
-    }
-
-    const { data, error } = await supabase
-      .from('lecturers')
-      .select('*')
-      .order('name');
-
-    if (error) {
+    try {
+      const dosenList = await getAllDosen();
+      const lecturersList = dosenList.map(dosenToLecturer);
+      setLecturers(lecturersList);
+    } catch (error) {
       console.error('Error fetching lecturers:', error);
-    } else {
-      setLecturers(data || []);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   }
 
   const handleLogout = () => {
