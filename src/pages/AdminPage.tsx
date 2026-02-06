@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Building2 } from 'lucide-react';
+import { Building2, Unlock, Smartphone } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { getAllDosen } from '../lib/api';
 import { dosenToLecturer } from '../lib/adapters';
@@ -45,6 +45,14 @@ export function AdminPage() {
     navigate('/');
   };
 
+  const handleOpenDoor = () => {
+    console.log('[KONTROL] Membuka pintu...');
+  };
+
+  const handleRegisterRFID = () => {
+    console.log('[KONTROL] Mode pendaftaran RFID aktif');
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-slate-100">
       <header className="bg-white shadow-md border-b border-slate-200">
@@ -73,29 +81,53 @@ export function AdminPage() {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-6 py-8">
-        {loading ? (
-          <div className="flex items-center justify-center h-64">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-slate-700"></div>
-          </div>
-        ) : (
-          <div>
-            <h2 className="text-xl font-bold text-slate-800 mb-4">Status Dosen</h2>
-            <div className="bg-white rounded-lg border border-slate-200 shadow-sm p-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {lecturers.map((lecturer) => (
-                  <button
-                    key={lecturer.id}
-                    onClick={() => handleLecturerClick(lecturer.id)}
-                    className="text-left hover:shadow-lg transition-shadow rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-700 focus:ring-offset-2"
-                  >
-                    <LecturerCard lecturer={lecturer} />
-                  </button>
-                ))}
+      <main className="max-w-7xl mx-auto px-6 py-8 flex gap-6">
+        <div className="flex-1">
+          {loading ? (
+            <div className="flex items-center justify-center h-64">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-slate-700"></div>
+            </div>
+          ) : (
+            <div>
+              <h2 className="text-xl font-bold text-slate-800 mb-4">Status Dosen</h2>
+              <div className="bg-white rounded-lg border border-slate-200 shadow-sm p-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {lecturers.map((lecturer) => (
+                    <button
+                      key={lecturer.id}
+                      onClick={() => handleLecturerClick(lecturer.id)}
+                      className="text-left hover:shadow-lg transition-shadow rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-700 focus:ring-offset-2"
+                    >
+                      <LecturerCard lecturer={lecturer} />
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
+          )}
+        </div>
+
+        <div className="w-72 sticky top-28">
+          <div className="bg-white rounded-lg border border-slate-200 shadow-md p-6 space-y-4">
+            <h3 className="text-lg font-bold text-slate-900 mb-6">Panel Kontrol</h3>
+
+            <button
+              onClick={handleOpenDoor}
+              className="w-full px-4 py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white font-semibold rounded-lg hover:shadow-lg transition-all flex items-center justify-center gap-2 group"
+            >
+              <Unlock className="w-5 h-5 group-hover:scale-110 transition-transform" />
+              Buka Pintu
+            </button>
+
+            <button
+              onClick={handleRegisterRFID}
+              className="w-full px-4 py-3 bg-gradient-to-r from-slate-600 to-slate-700 text-white font-semibold rounded-lg hover:shadow-lg transition-all flex items-center justify-center gap-2 group"
+            >
+              <Smartphone className="w-5 h-5 group-hover:scale-110 transition-transform" />
+              Daftarkan ID RFID Asing
+            </button>
           </div>
-        )}
+        </div>
       </main>
 
       <footer className="bg-white border-t border-slate-200 mt-12">
