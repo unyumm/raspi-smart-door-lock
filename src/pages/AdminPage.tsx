@@ -16,6 +16,7 @@ export function AdminPage() {
   const [showRegistrationForm, setShowRegistrationForm] = useState(false);
   const [dosenName, setDosenName] = useState('');
   const [saving, setSaving] = useState(false);
+  const [showRFIDAlert, setShowRFIDAlert] = useState(true);
 
   const dummyRFID = 'RF-04B82E1A9D';
 
@@ -140,7 +141,38 @@ export function AdminPage() {
           )}
         </div>
 
-        <div className="w-72 sticky top-28">
+        <div className="w-72 sticky top-28 space-y-4">
+          {showRFIDAlert && (
+            <div className="bg-white rounded-lg border-l-4 border-l-amber-500 border border-slate-200 shadow-md p-4">
+              <div className="flex items-start gap-3 mb-3">
+                <div className="text-amber-600 mt-0.5">
+                  <AlertCircle className="w-5 h-5" />
+                </div>
+                <div className="flex-1">
+                  <p className="font-semibold text-slate-900 text-sm">ID RFID Tidak Terdaftar Terdeteksi</p>
+                  <p className="text-xs text-slate-600 mt-1">ID: {dummyRFID}</p>
+                </div>
+              </div>
+              <div className="flex gap-2 mt-4">
+                <button
+                  onClick={() => setShowRFIDAlert(false)}
+                  className="flex-1 px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 rounded hover:bg-slate-200 transition-colors"
+                >
+                  Abaikan
+                </button>
+                <button
+                  onClick={() => {
+                    setShowRFIDModal(true);
+                    setShowRFIDAlert(false);
+                  }}
+                  className="flex-1 px-3 py-2 text-xs font-semibold text-white bg-gradient-to-r from-amber-500 to-amber-600 rounded hover:shadow-lg transition-all"
+                >
+                  Daftarkan
+                </button>
+              </div>
+            </div>
+          )}
+
           <div className="bg-white rounded-lg border border-slate-200 shadow-md p-6 space-y-4">
             <h3 className="text-lg font-bold text-slate-900 mb-6">Panel Kontrol</h3>
 
