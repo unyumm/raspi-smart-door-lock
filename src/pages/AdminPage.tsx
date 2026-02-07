@@ -132,71 +132,16 @@ export function AdminPage() {
 
       <main className="max-w-7xl mx-auto px-6 py-8">
         <div className="flex gap-6">
-          <div className="flex-1">
-            <div className="mb-8">
-              <div className="bg-white rounded-lg border border-slate-200 shadow-md p-6">
-                <h3 className="text-lg font-bold text-slate-900 mb-4">Panel Kontrol</h3>
-                <button
-                  onClick={handleOpenDoor}
-                  className="px-4 py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white font-semibold rounded-lg hover:shadow-lg transition-all flex items-center justify-center gap-2 group"
-                >
-                  <Unlock className="w-5 h-5 group-hover:scale-110 transition-transform" />
-                  Buka Pintu
-                </button>
-              </div>
-            </div>
-
-            <div>
-              <h3 className="text-lg font-bold text-slate-900 mb-4">Daftar ID RFID Tidak Terdaftar</h3>
-              {unregisteredRFIDs.length === 0 ? (
-                <div className="bg-white rounded-lg border border-slate-200 shadow-sm p-6 text-center">
-                  <p className="text-slate-600">Tidak ada ID RFID yang tidak terdaftar</p>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {unregisteredRFIDs.map((rfid) => (
-                    <div
-                      key={rfid.id}
-                      className="bg-white rounded-lg border-l-4 border-l-amber-500 border border-slate-200 shadow-sm p-4"
-                    >
-                      <div className="flex items-start gap-3 mb-3">
-                        <div className="text-amber-600 mt-0.5 flex-shrink-0">
-                          <AlertCircle className="w-5 h-5" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="font-semibold text-slate-900 text-sm">ID RFID Tidak Terdaftar</p>
-                          <p className="text-xs text-slate-600 mt-1 font-mono break-all">{rfid.rfid}</p>
-                        </div>
-                      </div>
-                      <div className="flex gap-2 mt-4">
-                        <button
-                          onClick={() => handleDismissRFID(rfid.id)}
-                          className="flex-1 px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 rounded hover:bg-slate-200 transition-colors"
-                        >
-                          Abaikan
-                        </button>
-                        <button
-                          onClick={() => handleOpenRegistration(rfid.id)}
-                          className="flex-1 px-3 py-2 text-xs font-semibold text-white bg-gradient-to-r from-amber-500 to-amber-600 rounded hover:shadow-lg transition-all"
-                        >
-                          Daftarkan
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
+          <div className="flex-1 min-w-0">
             {loading ? (
-              <div className="flex items-center justify-center h-64 mt-8">
+              <div className="flex items-center justify-center h-64">
                 <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-slate-700"></div>
               </div>
             ) : (
-              <div className="mt-8">
+              <div>
                 <h2 className="text-xl font-bold text-slate-800 mb-4">Status Dosen</h2>
                 <div className="bg-white rounded-lg border border-slate-200 shadow-sm p-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {lecturers.map((lecturer) => (
                       <button
                         key={lecturer.id}
@@ -210,6 +155,61 @@ export function AdminPage() {
                 </div>
               </div>
             )}
+          </div>
+
+          <div className="w-80 sticky top-28 space-y-4 h-fit">
+            <div className="bg-white rounded-lg border border-slate-200 shadow-md p-6">
+              <h3 className="text-lg font-bold text-slate-900 mb-4">Panel Kontrol</h3>
+              <button
+                onClick={handleOpenDoor}
+                className="w-full px-4 py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white font-semibold rounded-lg hover:shadow-lg transition-all flex items-center justify-center gap-2 group"
+              >
+                <Unlock className="w-5 h-5 group-hover:scale-110 transition-transform" />
+                Buka Pintu
+              </button>
+            </div>
+
+            <div>
+              <h3 className="text-lg font-bold text-slate-900 mb-3">Daftar ID RFID Tidak Terdaftar</h3>
+              {unregisteredRFIDs.length === 0 ? (
+                <div className="bg-white rounded-lg border border-slate-200 shadow-sm p-4 text-center">
+                  <p className="text-sm text-slate-600">Tidak ada ID RFID yang tidak terdaftar</p>
+                </div>
+              ) : (
+                <div className="space-y-3 max-h-96 overflow-y-auto">
+                  {unregisteredRFIDs.map((rfid) => (
+                    <div
+                      key={rfid.id}
+                      className="bg-white rounded-lg border-l-4 border-l-amber-500 border border-slate-200 shadow-sm p-3"
+                    >
+                      <div className="flex items-start gap-2 mb-3">
+                        <div className="text-amber-600 mt-0.5 flex-shrink-0">
+                          <AlertCircle className="w-4 h-4" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-semibold text-slate-900 text-xs">ID RFID Tidak Terdaftar</p>
+                          <p className="text-xs text-slate-600 mt-1 font-mono break-all">{rfid.rfid}</p>
+                        </div>
+                      </div>
+                      <div className="flex gap-2 mt-3">
+                        <button
+                          onClick={() => handleDismissRFID(rfid.id)}
+                          className="flex-1 px-2 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 rounded hover:bg-slate-200 transition-colors"
+                        >
+                          Abaikan
+                        </button>
+                        <button
+                          onClick={() => handleOpenRegistration(rfid.id)}
+                          className="flex-1 px-2 py-1.5 text-xs font-semibold text-white bg-gradient-to-r from-amber-500 to-amber-600 rounded hover:shadow-lg transition-all"
+                        >
+                          Daftarkan
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </main>
