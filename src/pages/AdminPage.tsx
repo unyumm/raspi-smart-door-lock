@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Building2, Unlock, Smartphone, X, AlertCircle } from 'lucide-react';
+import { Building2, Unlock, X, AlertCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { getAllDosen } from '../lib/api';
 import { dosenToLecturer } from '../lib/adapters';
@@ -8,17 +8,24 @@ import type { Database } from '../lib/database.types';
 
 type Lecturer = Database['public']['Tables']['lecturers']['Row'];
 
+interface UnregisteredRFID {
+  id: string;
+  rfid: string;
+}
+
 export function AdminPage() {
   const navigate = useNavigate();
   const [lecturers, setLecturers] = useState<Lecturer[]>([]);
   const [loading, setLoading] = useState(true);
+  const [unregisteredRFIDs, setUnregisteredRFIDs] = useState<UnregisteredRFID[]>([
+    { id: '1', rfid: 'RF-04B82E1A9D' },
+    { id: '2', rfid: 'RF-A91C7F203B' },
+  ]);
   const [showRFIDModal, setShowRFIDModal] = useState(false);
   const [showRegistrationForm, setShowRegistrationForm] = useState(false);
+  const [selectedRFIDId, setSelectedRFIDId] = useState<string | null>(null);
   const [dosenName, setDosenName] = useState('');
   const [saving, setSaving] = useState(false);
-  const [showRFIDAlert, setShowRFIDAlert] = useState(true);
-
-  const dummyRFID = 'RF-04B82E1A9D';
 
   const handleLecturerClick = (lecturerId: string) => {
     navigate(`/admin/lecturer/${lecturerId}`);
@@ -56,16 +63,21 @@ export function AdminPage() {
     console.log('[KONTROL] Membuka pintu...');
   };
 
-  const handleRegisterRFID = () => {
-    setShowRFIDModal(true);
-    console.log('[KONTROL] Mode pendaftaran RFID aktif');
-  };
-
   const closeModal = () => {
     setShowRFIDModal(false);
     setShowRegistrationForm(false);
+    setSelectedRFIDId(null);
     setDosenName('');
     setSaving(false);
+  };
+
+  const handleDismissRFID = (rfidId: string) => {
+    setUnregisteredRFIDs(prev => prev.filter(r => r.id !== rfidId));
+  };
+
+  const handleOpenRegistration = (rfidId: string) => {
+    setSelectedRFIDId(rfidId);
+    setShowRFIDModal(true);
   };
 
   const handleShowRegistrationForm = () => {
@@ -78,12 +90,15 @@ export function AdminPage() {
   };
 
   const handleSave = async () => {
-    if (!dosenName.trim()) return;
+    if (!dosenName.trim() || !selectedRFIDId) return;
 
     setSaving(true);
     await new Promise(resolve => setTimeout(resolve, 1500));
 
-    console.log('[SIMULASI] Dosen terdaftar:', { rfid: dummyRFID, nama: dosenName });
+    const selectedRFID = unregisteredRFIDs.find(r => r.id === selectedRFIDId);
+    console.log('[SIMULASI] Dosen terdaftar:', { rfid: selectedRFID?.rfid, nama: dosenName });
+
+    setUnregisteredRFIDs(prev => prev.filter(r => r.id !== selectedRFIDId));
     closeModal();
   };
 
@@ -115,82 +130,86 @@ export function AdminPage() {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-6 py-8 flex gap-6">
-        <div className="flex-1">
-          {loading ? (
-            <div className="flex items-center justify-center h-64">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-slate-700"></div>
+      <main className="max-w-7xl mx-auto px-6 py-8">
+        <div className="flex gap-6">
+          <div className="flex-1">
+            <div className="mb-8">
+              <div className="bg-white rounded-lg border border-slate-200 shadow-md p-6">
+                <h3 className="text-lg font-bold text-slate-900 mb-4">Panel Kontrol</h3>
+                <button
+                  onClick={handleOpenDoor}
+                  className="px-4 py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white font-semibold rounded-lg hover:shadow-lg transition-all flex items-center justify-center gap-2 group"
+                >
+                  <Unlock className="w-5 h-5 group-hover:scale-110 transition-transform" />
+                  Buka Pintu
+                </button>
+              </div>
             </div>
-          ) : (
+
             <div>
-              <h2 className="text-xl font-bold text-slate-800 mb-4">Status Dosen</h2>
-              <div className="bg-white rounded-lg border border-slate-200 shadow-sm p-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {lecturers.map((lecturer) => (
-                    <button
-                      key={lecturer.id}
-                      onClick={() => handleLecturerClick(lecturer.id)}
-                      className="text-left hover:shadow-lg transition-shadow rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-700 focus:ring-offset-2"
+              <h3 className="text-lg font-bold text-slate-900 mb-4">Daftar ID RFID Tidak Terdaftar</h3>
+              {unregisteredRFIDs.length === 0 ? (
+                <div className="bg-white rounded-lg border border-slate-200 shadow-sm p-6 text-center">
+                  <p className="text-slate-600">Tidak ada ID RFID yang tidak terdaftar</p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {unregisteredRFIDs.map((rfid) => (
+                    <div
+                      key={rfid.id}
+                      className="bg-white rounded-lg border-l-4 border-l-amber-500 border border-slate-200 shadow-sm p-4"
                     >
-                      <LecturerCard lecturer={lecturer} />
-                    </button>
+                      <div className="flex items-start gap-3 mb-3">
+                        <div className="text-amber-600 mt-0.5 flex-shrink-0">
+                          <AlertCircle className="w-5 h-5" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-semibold text-slate-900 text-sm">ID RFID Tidak Terdaftar</p>
+                          <p className="text-xs text-slate-600 mt-1 font-mono break-all">{rfid.rfid}</p>
+                        </div>
+                      </div>
+                      <div className="flex gap-2 mt-4">
+                        <button
+                          onClick={() => handleDismissRFID(rfid.id)}
+                          className="flex-1 px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 rounded hover:bg-slate-200 transition-colors"
+                        >
+                          Abaikan
+                        </button>
+                        <button
+                          onClick={() => handleOpenRegistration(rfid.id)}
+                          className="flex-1 px-3 py-2 text-xs font-semibold text-white bg-gradient-to-r from-amber-500 to-amber-600 rounded hover:shadow-lg transition-all"
+                        >
+                          Daftarkan
+                        </button>
+                      </div>
+                    </div>
                   ))}
                 </div>
-              </div>
+              )}
             </div>
-          )}
-        </div>
 
-        <div className="w-72 sticky top-28 space-y-4">
-          {showRFIDAlert && (
-            <div className="bg-white rounded-lg border-l-4 border-l-amber-500 border border-slate-200 shadow-md p-4">
-              <div className="flex items-start gap-3 mb-3">
-                <div className="text-amber-600 mt-0.5">
-                  <AlertCircle className="w-5 h-5" />
-                </div>
-                <div className="flex-1">
-                  <p className="font-semibold text-slate-900 text-sm">ID RFID Tidak Terdaftar Terdeteksi</p>
-                  <p className="text-xs text-slate-600 mt-1">ID: {dummyRFID}</p>
+            {loading ? (
+              <div className="flex items-center justify-center h-64 mt-8">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-slate-700"></div>
+              </div>
+            ) : (
+              <div className="mt-8">
+                <h2 className="text-xl font-bold text-slate-800 mb-4">Status Dosen</h2>
+                <div className="bg-white rounded-lg border border-slate-200 shadow-sm p-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {lecturers.map((lecturer) => (
+                      <button
+                        key={lecturer.id}
+                        onClick={() => handleLecturerClick(lecturer.id)}
+                        className="text-left hover:shadow-lg transition-shadow rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-700 focus:ring-offset-2"
+                      >
+                        <LecturerCard lecturer={lecturer} />
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
-              <div className="flex gap-2 mt-4">
-                <button
-                  onClick={() => setShowRFIDAlert(false)}
-                  className="flex-1 px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 rounded hover:bg-slate-200 transition-colors"
-                >
-                  Abaikan
-                </button>
-                <button
-                  onClick={() => {
-                    setShowRFIDModal(true);
-                    setShowRFIDAlert(false);
-                  }}
-                  className="flex-1 px-3 py-2 text-xs font-semibold text-white bg-gradient-to-r from-amber-500 to-amber-600 rounded hover:shadow-lg transition-all"
-                >
-                  Daftarkan
-                </button>
-              </div>
-            </div>
-          )}
-
-          <div className="bg-white rounded-lg border border-slate-200 shadow-md p-6 space-y-4">
-            <h3 className="text-lg font-bold text-slate-900 mb-6">Panel Kontrol</h3>
-
-            <button
-              onClick={handleOpenDoor}
-              className="w-full px-4 py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white font-semibold rounded-lg hover:shadow-lg transition-all flex items-center justify-center gap-2 group"
-            >
-              <Unlock className="w-5 h-5 group-hover:scale-110 transition-transform" />
-              Buka Pintu
-            </button>
-
-            <button
-              onClick={handleRegisterRFID}
-              className="w-full px-4 py-3 bg-gradient-to-r from-slate-600 to-slate-700 text-white font-semibold rounded-lg hover:shadow-lg transition-all flex items-center justify-center gap-2 group"
-            >
-              <Smartphone className="w-5 h-5 group-hover:scale-110 transition-transform" />
-              Daftarkan ID RFID Asing
-            </button>
+            )}
           </div>
         </div>
       </main>
@@ -209,12 +228,7 @@ export function AdminPage() {
             {!showRegistrationForm ? (
               <div className="p-8">
                 <div className="flex items-start justify-between mb-6">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 bg-amber-100 rounded-lg">
-                      <AlertCircle className="w-6 h-6 text-amber-600" />
-                    </div>
-                    <h2 className="text-xl font-bold text-slate-900">ID RFID Tidak Terdaftar</h2>
-                  </div>
+                  <h2 className="text-xl font-bold text-slate-900">Daftarkan ID RFID</h2>
                   <button
                     onClick={closeModal}
                     className="text-slate-500 hover:text-slate-700 transition-colors"
@@ -224,45 +238,10 @@ export function AdminPage() {
                 </div>
 
                 <div className="mb-6 p-4 bg-slate-50 rounded-lg border border-slate-200">
-                  <p className="text-sm text-slate-600 mb-2">ID RFID Terdeteksi:</p>
-                  <p className="font-mono text-lg font-semibold text-slate-900">{dummyRFID}</p>
-                </div>
-
-                <p className="text-slate-700 mb-8">
-                  ID RFID ini belum terdaftar dalam sistem. Silakan pilih aksi berikut untuk melanjutkan.
-                </p>
-
-                <div className="flex gap-3">
-                  <button
-                    onClick={closeModal}
-                    className="flex-1 px-4 py-2 text-slate-700 bg-slate-100 font-semibold rounded-lg hover:bg-slate-200 transition-colors"
-                  >
-                    Abaikan
-                  </button>
-                  <button
-                    onClick={handleShowRegistrationForm}
-                    className="flex-1 px-4 py-2 text-white bg-gradient-to-r from-blue-500 to-blue-600 font-semibold rounded-lg hover:shadow-lg transition-all"
-                  >
-                    Daftarkan
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="p-8">
-                <div className="flex items-center justify-between mb-6">
-                  <h2 className="text-xl font-bold text-slate-900">Daftarkan Dosen Baru</h2>
-                  <button
-                    onClick={closeModal}
-                    className="text-slate-500 hover:text-slate-700 transition-colors"
-                    disabled={saving}
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-
-                <div className="mb-6 p-4 bg-slate-50 rounded-lg border border-slate-200">
-                  <p className="text-sm text-slate-600 mb-1">ID RFID:</p>
-                  <p className="font-mono font-semibold text-slate-900">{dummyRFID}</p>
+                  <p className="text-sm text-slate-600 mb-2">ID RFID:</p>
+                  <p className="font-mono text-lg font-semibold text-slate-900">
+                    {unregisteredRFIDs.find(r => r.id === selectedRFIDId)?.rfid}
+                  </p>
                 </div>
 
                 <div className="mb-6">
@@ -281,7 +260,7 @@ export function AdminPage() {
 
                 <div className="flex gap-3">
                   <button
-                    onClick={handleCancel}
+                    onClick={closeModal}
                     disabled={saving}
                     className="flex-1 px-4 py-2 text-slate-700 bg-slate-100 font-semibold rounded-lg hover:bg-slate-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
@@ -303,7 +282,7 @@ export function AdminPage() {
                   </button>
                 </div>
               </div>
-            )}
+            ) : null}
           </div>
         </div>
       )}
